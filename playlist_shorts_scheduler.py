@@ -73,7 +73,7 @@ def get_youtube_service():
 def fetch_playlist_videos(playlist_url: str) -> list[dict]:
     print("Fetching playlist items...")
     cmd = [
-        "yt-dlp",
+        "yt-dlp", *(["--cookies", "cookies.txt"] if os.path.exists("cookies.txt") else []),
         "--flat-playlist",
         "--dump-single-json",
         playlist_url,
@@ -113,7 +113,7 @@ def download_source_video(video: dict, clean_title: str):
 
     print(f"\nDownloading [{video['id']}] {clean_title}...")
     cmd = [
-        "yt-dlp",
+        "yt-dlp", *(["--cookies", "cookies.txt"] if os.path.exists("cookies.txt") else []),
         "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]",
         "-o", str(SOURCE_FILE),
         video["url"],
@@ -279,3 +279,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

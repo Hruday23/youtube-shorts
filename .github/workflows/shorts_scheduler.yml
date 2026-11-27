@@ -34,9 +34,11 @@ jobs:
         env:
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
           TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+          COOKIES_TXT: ${{ secrets.COOKIES_TXT }}
         run: |
           printf '%s' "$CLIENT_SECRETS_JSON" > client_secrets.json
           printf '%s' "$TOKEN_JSON" > token.json
+          printf '%s' "$COOKIES_TXT" > cookies.txt
 
       - name: Run playlist Shorts scheduler
         run: python playlist_shorts_scheduler.py
@@ -48,3 +50,4 @@ jobs:
           git add playlist_state.json
           git diff --staged --quiet || git commit -m "Update scheduled Shorts state"
           git push
+
