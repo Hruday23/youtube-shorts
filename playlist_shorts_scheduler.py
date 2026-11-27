@@ -115,7 +115,6 @@ def download_source_video(video: dict, clean_title: str):
     cmd = [
         "yt-dlp",
         *(["--cookies", "cookies.txt"] if os.path.exists("cookies.txt") else []),
-        "--extractor-args", "youtube:player_client=android,web",
         "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
         "--merge-output-format", "mp4",
         "-o", str(SOURCE_FILE),
@@ -286,5 +285,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 

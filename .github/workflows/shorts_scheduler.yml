@@ -25,6 +25,11 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Set up Deno for yt-dlp EJS solver
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - name: Install FFmpeg and Python dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
@@ -50,4 +55,5 @@ jobs:
           git add playlist_state.json
           git diff --staged --quiet || git commit -m "Update scheduled Shorts state"
           git push
+
 
