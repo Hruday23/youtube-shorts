@@ -1,0 +1,50 @@
+﻿name: Bharathi Prints Shorts Scheduler
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'  # Runs daily at 8:00 AM IST (02:30 UTC)
+
+permissions:
+  contents: write
+
+jobs:
+  slice-and-schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node.js for yt-dlp
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --upgrade -r requirements.txt
+
+      - name: Restore YouTube OAuth secrets
+        env:
+          CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
+          TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+        run: |
+          printf '%s' "$CLIENT_SECRETS_JSON" > client_secrets.json
+          printf '%s' "$TOKEN_JSON" > token.json
+
+      - name: Run playlist Shorts scheduler
+        run: python playlist_shorts_scheduler.py
+
+      - name: Save updated playlist_state.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add playlist_state.json
+          git diff --staged --quiet || git commit -m "Update scheduled Shorts state"
+          git push
