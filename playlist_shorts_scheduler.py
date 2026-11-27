@@ -113,12 +113,19 @@ def download_source_video(video: dict, clean_title: str):
 
     print(f"\nDownloading [{video['id']}] {clean_title}...")
     cmd = [
-        "yt-dlp", *(["--cookies", "cookies.txt"] if os.path.exists("cookies.txt") else []),
-        "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]",
+        "yt-dlp",
+        *(["--cookies", "cookies.txt"] if os.path.exists("cookies.txt") else []),
+        "--extractor-args", "youtube:player_client=android,web",
+        "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+        "--merge-output-format", "mp4",
         "-o", str(SOURCE_FILE),
         video["url"],
     ]
-    subprocess.run(cmd, check=True)
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        print("yt-dlp stdout:\n", res.stdout)
+        print("yt-dlp stderr:\n", res.stderr)
+        raise RuntimeError(f"yt-dlp failed for {video['id']} with exit code {res.returncode}")
 
 
 def slice_single_clip(start_time: int):
@@ -279,4 +286,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
